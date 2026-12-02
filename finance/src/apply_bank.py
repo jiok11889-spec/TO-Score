@@ -121,6 +121,11 @@ def ym(d):
     return f"{d.year % 100}년 {d.month}월"
 
 
+def next_ym_key(label):
+    y, m = re.match(r"(\d+)년 (\d+)월", label).groups()
+    return (int(y), int(m))
+
+
 def next_ym(label):
     y, m = re.match(r"(\d+)년 (\d+)월", label).groups()
     y, m = int(y), int(m) + 1
@@ -165,6 +170,25 @@ def classify(txns, ws, members, retired, months, fee, answers):
                 raise Stop(f"입금현황에 '{label}' 컬럼이 없습니다 ({name} 선납).")
             label = next_ym(label)
         return label
+
+    order = sorted(months, key=lambda l: next_ym_key(l))
+    marks = {}  # '가입'/'복귀' 표기 = 그 달까지 면제
+    for nm, r in members.items():
+        for label, c in months.items():
+            v = ws.cell(row=r, column=c).value
+            if isinstance(v, str) and ("가입" in v or "복귀" in v):
+                marks[nm] = label
+
+    def first_gap(name, this):
+        """여러 달치 입금은 첫 미납월부터 채운다 (첫 납부 이후, 가입·복귀 면제 이후)."""
+        paid = [l for l in order if (name, l) in filled]
+        start = paid[0] if paid else this
+        if name in marks and next_ym_key(marks[name]) >= next_ym_key(start):
+            start = next_ym(marks[name])
+        for l in order:
+            if next_ym_key(start) <= next_ym_key(l) <= next_ym_key(this) and (name, l) not in filled:
+                return l
+        return first_free(name, this)
 
     def place(name, label, amt):
         if label not in months:
@@ -224,7 +248,7 @@ def classify(txns, ws, members, retired, months, fee, answers):
                 asks.append((t, f"{name} {a:,}원 — 회비의 {k}배. "
                                 f"{k}개월 선납이 맞나요? (예: '{name} x{k}')"))
                 continue
-            label = first_free(name, this)
+            label = first_gap(name, this)
             for _ in range(k):
                 place(name, label, fee)
                 label = first_free(name, label)
