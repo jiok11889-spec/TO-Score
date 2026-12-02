@@ -163,7 +163,10 @@ PAD = 28
 def capture(url):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        # 클라우드 세션엔 미리 깔린 크로미움이 있다 (playwright 버전이 달라도 이걸로 띄운다)
+        cloud = "/opt/pw-browsers/chromium"
+        b = (p.chromium.launch(executable_path=cloud, args=["--no-sandbox"])
+             if os.path.exists(cloud) else p.chromium.launch())
         pg = b.new_page(viewport={"width": 900, "height": 1400}, device_scale_factor=2)
         pg.goto(url, wait_until="networkidle")
         pg.wait_for_timeout(3000)
