@@ -33,6 +33,18 @@ class Stop(SystemExit):
 # ── 거래내역 읽기 ──────────────────────────────────────────────────────
 
 def read_bank(path, pw):
+    if str(path).endswith(".txt"):   # 캡처를 받아적은 것: "MM.DD 내용 금액 거래후잔액"
+        txns = []
+        for line in Path(path).read_text(encoding="utf-8").splitlines():
+            p = line.split("#")[0].split()
+            if not p:
+                continue
+            mo, d = map(int, re.split(r"[.\-/]", p[0]))
+            txns.append({"n": len(txns) + 1, "date": date(date.today().year, mo, d),
+                         "memo": " ".join(p[1:-2]), "kind": "",
+                         "amount": int(p[-2].replace(",", "").replace("+", "")),
+                         "balance": int(p[-1].replace(",", ""))})
+        return txns
     buf = io.BytesIO()
     with open(path, "rb") as f:
         of = msoffcrypto.OfficeFile(f)
