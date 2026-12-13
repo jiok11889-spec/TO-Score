@@ -458,18 +458,18 @@ Render 무료 플랜 슬립 방지. **push 직후 30시간만** 활성화, 자�
 | to-score-dashboard | 802787313 | to-score.onrender.com/ping |
 | to-score-finance | 803213662 | to-score-finance.onrender.com |
 
-API 키: `u3420303-f9283627a9ea50408966c220` (군자와 동일 계정)
+API 키: 환경변수 `UPTIMEROBOT_API_KEY` (군자와 동일 계정. 저장소에 적지 말 것 — 값은 UptimeRobot 설정 > API 에서 확인)
 
 **push 후 실행 (두 모니터 모두)**
 
 Resume — 대시보드:
 ```
-curl -s -X POST "https://api.uptimerobot.com/v2/editMonitor" -H "Content-Type: application/x-www-form-urlencoded" -d "api_key=u3420303-f9283627a9ea50408966c220&id=802787313&status=1"
+curl -s -X POST "https://api.uptimerobot.com/v2/editMonitor" -H "Content-Type: application/x-www-form-urlencoded" -d "api_key=$UPTIMEROBOT_API_KEY&id=802787313&status=1"
 ```
 
 Resume — 회비:
 ```
-curl -s -X POST "https://api.uptimerobot.com/v2/editMonitor" -H "Content-Type: application/x-www-form-urlencoded" -d "api_key=u3420303-f9283627a9ea50408966c220&id=803213662&status=1"
+curl -s -X POST "https://api.uptimerobot.com/v2/editMonitor" -H "Content-Type: application/x-www-form-urlencoded" -d "api_key=$UPTIMEROBOT_API_KEY&id=803213662&status=1"
 ```
 
 두 응답 모두 `"stat":"ok"` 확인.
@@ -481,11 +481,11 @@ curl -s -X POST "https://api.uptimerobot.com/v2/editMonitor" -H "Content-Type: a
 .bat 파일이 없으면 아래 내용으로 생성 후 schtasks 등록:
 ```batch
 @echo off
-curl -s -X POST "https://api.uptimerobot.com/v2/editMonitor" -H "Content-Type: application/x-www-form-urlencoded" -d "api_key=u3420303-f9283627a9ea50408966c220&id=802787313&status=0"
+curl -s -X POST "https://api.uptimerobot.com/v2/editMonitor" -H "Content-Type: application/x-www-form-urlencoded" -d "api_key=$UPTIMEROBOT_API_KEY&id=802787313&status=0"
 ```
 ```batch
 @echo off
-curl -s -X POST "https://api.uptimerobot.com/v2/editMonitor" -H "Content-Type: application/x-www-form-urlencoded" -d "api_key=u3420303-f9283627a9ea50408966c220&id=803213662&status=0"
+curl -s -X POST "https://api.uptimerobot.com/v2/editMonitor" -H "Content-Type: application/x-www-form-urlencoded" -d "api_key=$UPTIMEROBOT_API_KEY&id=803213662&status=0"
 ```
 
 schtasks 등록 시 날짜 형식: `yyyy/MM/dd` (한국어 Windows), 시각: 현재 기준 30시간 후 계산.

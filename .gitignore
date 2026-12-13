@@ -18,3 +18,6 @@ finance/out/
 finance/data/backups/
 finance/in/
 in/
+
+# 로컬 환경변수 파일 (.env.example만 커밋)
+.env
